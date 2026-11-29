@@ -16,4 +16,8 @@ git -C "$DEST" checkout --quiet --force "$REV"
 # for the .macOS(.v12) / .iOS(.v15) platform values it uses.
 perl -pi -e 's/swift-tools-version:5\.3/swift-tools-version:5.9/' "$DEST/Package.swift"
 
+# Newer SDKs need the BSD integer types imported explicitly in WireGuardKitC.
+HEADER="$DEST/Sources/WireGuardKitC/WireGuardKitC.h"
+grep -q '<sys/types.h>' "$HEADER" || perl -0pi -e 's/#include "key.h"/#include <sys\/types.h>\n#include "key.h"/' "$HEADER"
+
 echo "WireGuardKit ready at $DEST (rev ${REV:0:7})"
