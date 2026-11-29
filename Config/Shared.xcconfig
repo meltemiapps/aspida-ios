@@ -1,0 +1,13 @@
+// Aspida build settings. Override any of these on the xcodebuild command line
+// or in Config/Local.xcconfig (not committed).
+
+// Your Apple Developer Team ID (10 characters, from developer.apple.com > Membership).
+ASPIDA_TEAM_ID = 6Q7HCLY6C6
+
+// Meltemi Apps bundle ID; the tunnel extension adds .tunnel
+ASPIDA_BUNDLE_PREFIX = uk.co.meltemiapps.aspida
+
+ASPIDA_VERSION = 0.1.0
+ASPIDA_BUILD = 1
+
+#include? "Local.xcconfig"
