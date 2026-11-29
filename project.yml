@@ -19,9 +19,9 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
 
 packages:
+  # Fetched and patched by scripts/bootstrap.sh
   WireGuardKit:
-    url: https://git.zx2c4.com/wireguard-apple
-    branch: master
+    path: Vendor/wireguard-apple
 
 targets:
   Aspida:
@@ -84,7 +84,7 @@ targets:
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
 
   # Builds the Go part of WireGuard (wireguard-go) as required by WireGuardKit.
-  # Needs Go installed: brew install go
+  # Needs Go 1.20 (brew install go@1.20) because of the runtime patch wireguard-go applies.
   WireGuardGoBridgeiOS:
     type: ""
     platform: iOS
@@ -92,7 +92,7 @@ targets:
       toolPath: /usr/bin/make
       arguments: $(ACTION)
       passSettings: true
-      workingDirectory: ${BUILD_DIR%Build/*}SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo
+      workingDirectory: $(SRCROOT)/Vendor/wireguard-apple/Sources/WireGuardKitGo
     settings:
       base:
         SDKROOT: iphoneos

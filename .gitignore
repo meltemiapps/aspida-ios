@@ -4,3 +4,4 @@ DerivedData/
 *.p8
 Config/Local.xcconfig
 .DS_Store
+Vendor/

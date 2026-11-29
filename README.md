@@ -26,7 +26,9 @@ Still to do:
 
 1. **Create the app record** in App Store Connect: Apps, then New App, platform iOS, bundle ID `uk.co.meltemiapps.aspida`. The name "Aspida" may already be taken on the App Store; "Aspida VPN" is the fallback.
 2. **Request App Store Connect API access** (Users and Access, then Integrations; the account currently shows "Request Access"). Once granted, create a team key with the **Admin** role and download the `.p8` file. This is only needed for automatic uploads; uploading from Xcode's Organizer works without it.
-3. **Install Go** for the WireGuard bridge: `brew install go`.
+3. **Install Go 1.20** for the WireGuard bridge: `brew install go@1.20` and put it on your PATH.
+
+To open the project in Xcode: `bash scripts/bootstrap.sh && xcodegen generate && open Aspida.xcodeproj`.
 4. **Create the repository** `meltemiapps/aspida-ios` (GPL-3.0, like Epistoli and Aller-Retour) and push this folder.
 
 The public App Store release of a VPN app needs an organisation enrolment (Guideline 5.4). Internal TestFlight testing works on the current individual account.
