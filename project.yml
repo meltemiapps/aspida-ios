@@ -1,0 +1,99 @@
+# Aspida for iOS – XcodeGen project definition.
+# Generate the Xcode project with:  xcodegen generate
+name: Aspida
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+settings:
+  base:
+    DEVELOPMENT_TEAM: $(ASPIDA_TEAM_ID)
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: $(ASPIDA_VERSION)
+    CURRENT_PROJECT_VERSION: $(ASPIDA_BUILD)
+    ENABLE_BITCODE: NO
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+packages:
+  WireGuardKit:
+    url: https://git.zx2c4.com/wireguard-apple
+    branch: master
+
+targets:
+  Aspida:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - target: AspidaTunnel
+      - package: WireGuardKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ASPIDA_BUNDLE_PREFIX)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    entitlements:
+      path: App/Aspida.entitlements
+      properties:
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Aspida
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        LSApplicationCategoryType: public.app-category.utilities
+    scheme: {}
+
+  AspidaTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Tunnel
+      - Shared
+    dependencies:
+      - target: WireGuardGoBridgeiOS
+      - package: WireGuardKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ASPIDA_BUNDLE_PREFIX).tunnel
+    entitlements:
+      path: Tunnel/AspidaTunnel.entitlements
+      properties:
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+    info:
+      path: Tunnel/Info.plist
+      properties:
+        CFBundleDisplayName: Aspida Tunnel
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+
+  # Builds the Go part of WireGuard (wireguard-go) as required by WireGuardKit.
+  # Needs Go installed: brew install go
+  WireGuardGoBridgeiOS:
+    type: ""
+    platform: iOS
+    legacy:
+      toolPath: /usr/bin/make
+      arguments: $(ACTION)
+      passSettings: true
+      workingDirectory: ${BUILD_DIR%Build/*}SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo
+    settings:
+      base:
+        SDKROOT: iphoneos
+        PATH: /opt/homebrew/bin:/usr/local/bin:/usr/local/go/bin:$(PATH)
