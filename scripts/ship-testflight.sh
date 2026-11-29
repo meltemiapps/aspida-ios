@@ -25,7 +25,7 @@ BUILD_DIR="$ROOT/build"
 cd "$ROOT"
 
 command -v xcodegen >/dev/null || brew install xcodegen
-command -v go >/dev/null || brew install go
+command -v go >/dev/null || brew install go@1.20
 
 AUTH=(
   -allowProvisioningUpdates
@@ -37,6 +37,9 @@ OVERRIDES=(ASPIDA_TEAM_ID="$ASPIDA_TEAM_ID" ASPIDA_BUILD="$BUILD_NUMBER")
 if [[ -n "${ASPIDA_BUNDLE_PREFIX:-}" ]]; then
   OVERRIDES+=(ASPIDA_BUNDLE_PREFIX="$ASPIDA_BUNDLE_PREFIX")
 fi
+
+echo "==> Fetching WireGuardKit"
+bash scripts/bootstrap.sh
 
 echo "==> Generating Xcode project"
 xcodegen generate --quiet
