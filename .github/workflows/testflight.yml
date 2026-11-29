@@ -1,0 +1,64 @@
+name: TestFlight
+
+# Every push to main builds Aspida and uploads it to TestFlight (internal testing).
+# Can also be started by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: testflight
+  cancel-in-progress: true
+
+jobs:
+  testflight:
+    # Needs a runner image with Xcode 26 (Liquid Glass SDK).
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Check App Store Connect secrets
+        id: gate
+        env:
+          HAS_KEY: ${{ secrets.ASC_KEY_P8 != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "App Store Connect API secrets not set yet; skipping upload."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+
+      - uses: actions/setup-go@v5
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          go-version: "1.22"
+
+      - name: Install XcodeGen
+        if: steps.gate.outputs.ready == 'true'
+        run: brew install xcodegen
+
+      - name: Write App Store Connect API key
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Build and upload
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          ASPIDA_TEAM_ID: ${{ secrets.ASPIDA_TEAM_ID }}
+          ASPIDA_BUNDLE_PREFIX: ${{ vars.ASPIDA_BUNDLE_PREFIX }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+        run: bash scripts/ship-testflight.sh
+
+      - name: Remove API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
